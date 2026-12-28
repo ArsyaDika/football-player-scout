@@ -1,5 +1,5 @@
 """Attach club->formation/lineup info (pool club names) to players_v7.json meta and inline into the HTML template."""
-import json, re, sys, unicodedata
+import json, os, re, sys, unicodedata
 SRC, TPL, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 WO = json.load(open(sys.argv[4])) if len(sys.argv) > 4 else {}
 LS = json.load(open(sys.argv[5])) if len(sys.argv) > 5 else {}
@@ -7,7 +7,7 @@ OTH = json.load(open(sys.argv[6])) if len(sys.argv) > 6 else []
 WOO = json.load(open(sys.argv[7])) if len(sys.argv) > 7 else {}
 UEFA = json.load(open(sys.argv[8])) if len(sys.argv) > 8 else {}
 d = json.load(open(SRC)); M = d["meta"]
-F = json.load(open("/mnt/project-files/football-scout/etl/formations_2025.json"))
+F = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "formations_2025.json")))
 nm = lambda s: re.sub(r"[^a-z]", "", unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower())
 OV = {"Atlético Madrid": "Atlético de Madrid", "Inter": "Inter Milan", "Leverkusen": "Bayer 04 Leverkusen"}
 nF = {nm(k): k for k in F}

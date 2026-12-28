@@ -11,7 +11,7 @@ Differences from build_data.py (all requested by Dika, 2026-12-27):
   * all-leagues goals/assists per 90 averages per role (Transfermarkt)         [G2 level 4]
 Usage: python build_v7.py <cache_dir> <out.json> [h2k_dir] [fc_dir]
 """
-import sys, os, json, re, io, zipfile, collections
+import os, sys, os, json, re, io, zipfile, collections
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 CACHE = sys.argv[1] if len(sys.argv) > 1 else "cache/tm"
