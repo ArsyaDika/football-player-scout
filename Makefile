@@ -17,8 +17,11 @@ $(BUILD)/backtests: $(BUILD)/players_v7.json
 $(BUILD)/others.json: $(BUILD)/players_v7.json etl/build_other_leagues.py
 	$(PY) etl/build_other_leagues.py $(CACHE) $(BUILD)/players_v7.json $(BUILD)/players_v7.json.pid.json $(FC) $@
 
+$(BUILD)/uefa.json: etl/build_uefa.py
+	$(PY) etl/build_uefa.py $(CACHE) $@
+
 $(BUILD)/v7.html: $(BUILD)/players_v7.json $(BUILD)/wowy.json $(BUILD)/ls.json $(BUILD)/backtests site/v7.template.html etl/assemble_v7.py
-	$(PY) etl/assemble_v7.py $(BUILD)/players_v7.json site/v7.template.html $@ $(BUILD)/wowy.json $(BUILD)/ls.json
+	$(PY) etl/assemble_v7.py $(BUILD)/players_v7.json site/v7.template.html $@ $(BUILD)/wowy.json $(BUILD)/ls.json $(BUILD)/others.json $(BUILD)/wowy_o.json $(BUILD)/uefa.json
 test:
 	TNE_BUILD=$(BUILD) $(PY) tests/test_data.py
 	node tests/test_browser.js $(BUILD)/v7.html

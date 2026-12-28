@@ -1,12 +1,13 @@
 """Attach club->formation/lineup info (pool club names) to players_v7.json meta and inline into the HTML template."""
-import json, os, re, sys, unicodedata
+import json, re, sys, unicodedata
 SRC, TPL, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 WO = json.load(open(sys.argv[4])) if len(sys.argv) > 4 else {}
 LS = json.load(open(sys.argv[5])) if len(sys.argv) > 5 else {}
 OTH = json.load(open(sys.argv[6])) if len(sys.argv) > 6 else []
 WOO = json.load(open(sys.argv[7])) if len(sys.argv) > 7 else {}
+UEFA = json.load(open(sys.argv[8])) if len(sys.argv) > 8 else {}
 d = json.load(open(SRC)); M = d["meta"]
-F = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "formations_2025.json")))
+F = json.load(open("/mnt/project-files/football-scout/etl/formations_2025.json"))
 nm = lambda s: re.sub(r"[^a-z]", "", unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower())
 OV = {"Atlético Madrid": "Atlético de Madrid", "Inter": "Inter Milan", "Leverkusen": "Bayer 04 Leverkusen"}
 nF = {nm(k): k for k in F}
@@ -21,6 +22,7 @@ for c in sorted({p["c"] for p in d["players"]}):
     if t and t in F:
         cf[c] = {"tm": t, "fm": F[t], "lu": M["lineups"].get(t, {})}
 M["clubFm"] = cf
+M["uefa"] = UEFA
 M["ls"] = {n: [LS[c]["index"], LS[c]["se"]] for n, c in {"Premier League": "GB1", "La Liga": "ES1", "Serie A": "IT1", "Bundesliga": "L1", "Ligue 1": "FR1"}.items() if c in LS}
 M["lsAll"] = {c: [v["name"], v["index"], v["se"], v["games"]] for c, v in LS.items()}
 for p in d["players"]:
