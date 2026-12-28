@@ -19,7 +19,7 @@
 FBref 2024/25 (Big-5 deep statistics), Transfermarkt (CC0), EA FC 27/26 ratings for speed only (labelled as game ratings). Full table and takedown contact are on the in-app Sources & Licences page.
 
 ## Run and test
-`make all && make test` (data tests and browser tests; CI runs both).
+`make test` runs the data and browser tests on the committed derived data (CI does the same and also checks that `index.html` rebuilds identically from `site/v7.template.html`). `make all` rebuilds the data from raw sources, which are not included in this repository.
 
 ## Limits
 Deep statistics are one season behind and Big-5 only; league-strength index is indicative (±10–14 points); fit is unvalidated.
@@ -47,7 +47,7 @@ Deep statistics are one season behind and Big-5 only; league-strength index is i
 FBref 2024/25, Transfermarkt (CC0), rating EA FC hanya untuk kecepatan (ditandai sebagai rating game). Tabel lengkap dan kontak takedown ada di halaman Sources & Licences.
 
 ## Jalankan dan uji
-`make all && make test`.
+`make test` menjalankan tes data dan browser pada data turunan yang disertakan (CI melakukan hal yang sama dan memastikan `index.html` terbangun identik dari `site/v7.template.html`). `make all` membangun ulang data dari sumber mentah yang tidak disertakan di repo ini.
 
 ## Keterbatasan
 Statistik mendalam tertinggal satu musim dan hanya Big-5; indeks kekuatan liga indikatif; kecocokan belum tervalidasi.
