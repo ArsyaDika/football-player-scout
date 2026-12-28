@@ -1,0 +1,140 @@
+{
+ "A1": {
+  "name": "bundesliga",
+  "index": -43.5,
+  "se": 25.3,
+  "games": 54
+ },
+ "BE1": {
+  "name": "jupiler-pro-league",
+  "index": -24.4,
+  "se": 26.9,
+  "games": 63
+ },
+ "C1": {
+  "name": "super-league",
+  "index": -68.8,
+  "se": 28.3,
+  "games": 34
+ },
+ "DK1": {
+  "name": "superliga",
+  "index": -23.1,
+  "se": 21.7,
+  "games": 38
+ },
+ "ES1": {
+  "name": "laliga",
+  "index": 103.3,
+  "se": 10.4,
+  "games": 217
+ },
+ "FR1": {
+  "name": "ligue-1",
+  "index": 94.3,
+  "se": 14.0,
+  "games": 133
+ },
+ "GB1": {
+  "name": "premier-league",
+  "index": 140.1,
+  "se": 11.1,
+  "games": 224
+ },
+ "GR1": {
+  "name": "super-league-1",
+  "index": -18.1,
+  "se": 32.2,
+  "games": 22
+ },
+ "IT1": {
+  "name": "serie-a",
+  "index": 73.5,
+  "se": 11.3,
+  "games": 177
+ },
+ "KR1": {
+  "name": "supersport-hnl",
+  "index": -47.6,
+  "se": 42.8,
+  "games": 19
+ },
+ "L1": {
+  "name": "bundesliga",
+  "index": 88.8,
+  "se": 12.6,
+  "games": 198
+ },
+ "NL1": {
+  "name": "eredivisie",
+  "index": 43.3,
+  "se": 22.4,
+  "games": 85
+ },
+ "NO1": {
+  "name": "eliteserien",
+  "index": -6.2,
+  "se": 39.0,
+  "games": 26
+ },
+ "PL1": {
+  "name": "pko-bp-ekstraklasa",
+  "index": -64.6,
+  "se": 39.5,
+  "games": 10
+ },
+ "PO1": {
+  "name": "liga-portugal",
+  "index": 78.7,
+  "se": 17.0,
+  "games": 124
+ },
+ "RO1": {
+  "name": "superliga",
+  "index": -86.7,
+  "se": 33.3,
+  "games": 4
+ },
+ "RU1": {
+  "name": "premier-liga",
+  "index": -5.5,
+  "se": 32.8,
+  "games": 8
+ },
+ "SC1": {
+  "name": "scottish-premiership",
+  "index": -89.8,
+  "se": 27.6,
+  "games": 47
+ },
+ "SE1": {
+  "name": "allsvenskan",
+  "index": -112.6,
+  "se": 36.4,
+  "games": 14
+ },
+ "SER1": {
+  "name": "super-liga-srbije",
+  "index": -77.1,
+  "se": 41.2,
+  "games": 22
+ },
+ "TR1": {
+  "name": "super-lig",
+  "index": -16.1,
+  "se": 24.9,
+  "games": 42
+ },
+ "TS1": {
+  "name": "chance-liga",
+  "index": -74.6,
+  "se": 25.1,
+  "games": 39
+ },
+ "UKR1": {
+  "name": "premier-liga",
+  "index": -14.7,
+  "se": 26.0,
+  "games": 48
+ }
+}
