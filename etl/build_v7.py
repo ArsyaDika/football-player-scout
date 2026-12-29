@@ -11,7 +11,7 @@ Differences from build_data.py (all requested by Dika, 2026-12-27):
   * all-leagues goals/assists per 90 averages per role (Transfermarkt)         [G2 level 4]
 Usage: python build_v7.py <cache_dir> <out.json> [h2k_dir] [fc_dir]
 """
-import sys, os, json, re, io, zipfile, collections
+import os, sys, os, json, re, io, zipfile, collections
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 CACHE = sys.argv[1] if len(sys.argv) > 1 else "cache/tm"
@@ -46,6 +46,50 @@ NEW = [
     ("mis", "Miscontrols /90", "DF MF FW", False, _pg("Mis")),
 ]
 METRICS = B.METRICS + NEW
+
+def _ratio(a, b):
+    return lambda d: d[a] / d[b]
+
+# Extra metrics added 2026-12-28 (Dika: complete the filter parameters). All from the FBref 2024/25 file already used.
+# They are appended AFTER spd/acc, flagged x=1, and are NOT part of the "Overall quality" index.
+EXTRA = [
+    ("sotp", "Shots on target %", "MF FW", True, lambda d: d["SoT%"], "A"),
+    ("sot90", "Shots on target /90", "MF FW", True, lambda d: d["SoT/90"], "A"),
+    ("npxgsh", "Non-penalty xG per shot", "MF FW", True, lambda d: d["npxG/Sh"], "A"),
+    ("gxg", "Non-penalty goals minus xG /90 (finishing)", "MF FW", True, lambda d: d["np:G-xG"] / d["90s"], "A"),
+    ("npg90", "Non-penalty goals /90 (2024/25)", "MF FW", True, _pg("G-PK"), "A"),
+    ("npxgxag", "Non-penalty xG + xAG /90", "DF MF FW", True, lambda d: d["npxG+xAG"] / d["90s"], "A"),
+    ("gca", "Goal-creating actions /90", "DF MF FW", True, lambda d: d["GCA90"], "A"),
+    ("xa", "Expected assists (xA) /90", "DF MF FW", True, _pg("xA"), "A"),
+    ("prgr", "Progressive passes received /90", "MF FW", True, _pg("PrgR"), "A"),
+    ("tch", "Touches /90", "DF MF FW", True, _pg("Touches"), "A"),
+    ("tch3", "Attacking-third touches /90", "DF MF FW", True, _pg("Att 3rd_stats_possession"), "A"),
+    ("pasa", "Passes attempted /90", "DF MF", True, _pg("Att"), "A"),
+    ("pasc", "Passes completed /90", "DF MF", True, _pg("Cmp"), "A"),
+    ("pdist", "Total pass distance /90", "DF MF FW", True, _pg("TotDist"), "A"),
+    ("crspa", "Crosses into penalty area /90", "DF MF FW", True, _pg("CrsPA"), "A"),
+    ("ck", "Corner kicks taken /90", "DF MF FW", True, _pg("CK"), "A"),
+    ("dead", "Dead-ball passes /90", "DF MF FW", True, _pg("Dead"), "A"),
+    ("car", "Carries /90", "DF MF FW", True, _pg("Carries"), "A"),
+    ("car3", "Carries into final third /90", "DF MF FW", True, _pg("1/3_stats_possession"), "A"),
+    ("succp", "Take-on success %", "DF MF FW", True, lambda d: d["Succ%"], "A"),
+    ("tkldp", "Tackled during take-on % (lower = better)", "DF MF FW", False, lambda d: d["Tkld%"], "A"),
+    ("tkl90", "Tackles /90", "DF MF FW", True, _pg("Tkl"), "A"),
+    ("tklm", "Middle-third tackles /90", "DF MF FW", True, _pg("Mid 3rd"), "A"),
+    ("tkla", "Attacking-third tackles /90", "DF MF FW", True, _pg("Att 3rd"), "A"),
+    ("shblk", "Shots blocked /90", "DF MF", True, _pg("Sh_stats_defense"), "A"),
+    ("pblk", "Passes blocked /90", "DF MF", True, _pg("Pass"), "A"),
+    ("aerc", "Aerial duels contested /90", "DF MF FW", True, lambda d: (d["Won"] + d["Lost_stats_misc"]) / d["90s"], "A"),
+    ("xgpm", "Team xG difference per 90 while on pitch", "DF MF FW", True, lambda d: d["xG+/-90"], "A"),
+    ("onoff", "Team goal difference per 90, on minus off", "DF MF FW", True, lambda d: d["On-Off"], "A"),
+    ("ga90", "Goals against /90", "GK", False, lambda d: d["GA90"], "A"),
+    ("psxgsot", "Post-shot xG per shot on target faced", "GK", True, lambda d: d["PSxG/SoT"], "A"),
+    ("gklaunch", "Share of passes launched long % (style)", "GK", True, lambda d: d["Launch%"], "A"),
+    ("gklen", "Average pass length, yards (style)", "GK", True, lambda d: d["AvgLen"], "A"),
+    ("gkdist", "Average distance of defensive actions, yards (style)", "GK", True, lambda d: d["AvgDist"], "A"),
+    ("gkpk", "Penalty save %", "GK", True, lambda d: d["PKsv"] / d["PKatt_stats_keeper"].where(d["PKatt_stats_keeper"] > 0), "A"),
+]
+EXKEYS = [e[0] for e in EXTRA]
 INDICES = [
     {"key": "ix_build", "label": "Build-up index", "m": ["prgp", "ftp", "prgpd", "sw", "pas"]},
     {"key": "ix_carry", "label": "Ball-carrying index", "m": ["prgc", "prgcd", "cpa", "drb"]},
@@ -223,7 +267,7 @@ def main():
     p["rg"] = p.k.map(lambda k: ROLE7.get(tmall_u.at[k, "sub_position"]) if k in tmall_u.index else None)
     p["rk"] = p.rg.fillna(p.g)
     pcols, lcols = {}, {}
-    for key, _, grp, hib, fn in METRICS:
+    for key, _, grp, hib, fn in METRICS + [e[:5] for e in EXTRA]:
         v = fn(p).replace([np.inf, -np.inf], np.nan)
         v = v.where(p.g.isin(grp.split()))
         p[key] = v
@@ -251,6 +295,7 @@ def main():
         if t is not None and isinstance(t.contract_expiration_date, str):
             ce = int(t.contract_expiration_date[:4])
         row = {
+            "_k": k,
             "n": r.Player, "c": r.Squad, "lg": LG.get(r.Comp, r.Comp), "g": str(r.Pos)[:2],
             "a": None if pd.isna(r.Age) else int(r.Age), "m": int(r.Min),
             "pos": None if t is None else t.sub_position,
@@ -319,8 +364,19 @@ def main():
                 for r in rs:
                     v = r["sp"][ii]; lo = sum(1 for x in vals if x < v); eq = sum(1 for x in vals if x == v)
                     r[tgt][-1] = int(round((lo + (eq - 1) / 2) / max(1, len(vals) - 1) * 100))
+    # extra metrics appended after spd/acc (positions of earlier metrics do not move)
+    for ei, (ekey, _, _, ehib, _, _) in enumerate(EXTRA):
+        L = nm + 4 + ei
+        for r in rows:
+            r["pm"] = r["pm"] or [None] * L; r["lp"] = r["lp"] or [None] * L; r["rw"] = r["rw"] or [None] * L
+            kk = r["_k"]; ok = kk in p.index
+            for arr, pre_, rnd in ((r["pm"], "p_", None), (r["lp"], "l_", None), (r["rw"], "", 3)):
+                x = p.at[kk, pre_ + ekey] if ok else np.nan
+                arr.append(None if pd.isna(x) else (int(x) if rnd is None else round(float(x), rnd)))
+    for r in rows:
+        r.pop("_k", None)
     # metric applicability per role: >=60% of the role's players have a value
-    keys = [m[0] for m in METRICS] + ["gp90", "ap90", "spd", "acc"]
+    keys = [m[0] for m in METRICS] + ["gp90", "ap90", "spd", "acc"] + EXKEYS
     rm = {}
     for role in ("GK", "CB", "FB", "DM", "CM", "AM", "W", "ST"):
         rs = [r for r in rows if r["rg"] == role and r["pm"] and r["d"] == 1]
@@ -330,7 +386,11 @@ def main():
         {"key": "gp90", "label": "Goals /90 (2025/26)", "g": ["DF", "MF", "FW"], "hib": True, "src": "Transfermarkt 2025/26"},
         {"key": "ap90", "label": "Assists /90 (2025/26)", "g": ["DF", "MF", "FW"], "hib": True, "src": "Transfermarkt 2025/26"},
         {"key": "spd", "label": "Sprint speed (game rating)", "g": ["DF", "MF", "FW"], "hib": True, "src": "EA FC 27 / FC 26 rating (game, not measured)"},
-        {"key": "acc", "label": "Acceleration (game rating)", "g": ["DF", "MF", "FW"], "hib": True, "src": "EA FC 27 / FC 26 rating (game, not measured)"}]
+        {"key": "acc", "label": "Acceleration (game rating)", "g": ["DF", "MF", "FW"], "hib": True, "src": "EA FC 27 / FC 26 rating (game, not measured)"}] + [
+        {"key": e[0], "label": e[1], "g": e[2].split(), "hib": bool(e[3]), "src": "FBref 2024/25", "x": 1} for e in EXTRA]
+    for m_ in metrics:
+        if m_["key"] == "gkpas":   # FBref keeper_adv Cmp% is the LAUNCHED (>40 yd) pass completion, not all passes
+            m_["label"] = "Launched (long) pass accuracy %"
     meta = {"metrics": metrics, "roleMetrics": rm, "indices": INDICES, "season_basic": "2025/26", "season_deep": "2024/25",
             "speed_note": "EA FC 27 (snapshot 2026-09-12) with FC 26 as fallback; game rating, not measured speed",
             "tmAvg": tm_league_avgs(tm_players), "lineups": lineups_fm(),

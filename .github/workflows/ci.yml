@@ -10,7 +10,7 @@ jobs:
       - run: pip install pytest
       - name: Rebuild the app from the committed derived data and compare with index.html
         run: |
-          python etl/assemble_v7.py build/players_v7.json site/v7.template.html /tmp/rebuilt.html build/wowy.json build/ls.json build/others.json build/wowy_o.json
+          python etl/assemble_v7.py build/players_v7.json site/v7.template.html /tmp/rebuilt.html build/wowy.json build/ls.json build/others.json build/wowy_o.json build/uefa.json build/career.json
           cmp /tmp/rebuilt.html index.html
       - run: TNE_BUILD=build python -m pytest tests -q
       - run: npm i -g playwright && npx playwright install --with-deps chromium

@@ -6,7 +6,7 @@ let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++};
 for(const [w,h] of [[1440,900],[390,844]]){
  const pg=await b.newPage({viewport:{width:w,height:h}});const err=[];
  pg.on('pageerror',x=>err.push(x.message));pg.on('console',m=>{if(m.type()==='error')err.push(m.text())});
- await pg.goto(file);await pg.waitForTimeout(800);
+ await pg.addInitScript(()=>{try{localStorage.setItem('tne7_tour','1')}catch(e){}});await pg.goto(file);await pg.waitForTimeout(800);
  ok(await pg.$eval('#v-find',n=>!n.classList.contains('hide')),w+': Findings is the default tab');
  ok((await pg.textContent('#v-find')).length>500,w+': Findings has content');
  for(const t of ['find','tool','case','corr','method','short','imp']){
@@ -27,12 +27,17 @@ for(const [w,h] of [[1440,900],[390,844]]){
   await pg.click('#wiz');await pg.click('[data-wr=CB]');await pg.click('[data-wf=left]');await pg.check('#wz1');await pg.check('#wz2');await pg.click('#wzgo');await pg.waitForTimeout(400);
   ok(/\d+\s*finalists/.test(await pg.textContent('#banner')),'guided search (left-footed CB, clean sheets 0.3, win 50%) yields finalists');
   await pg.click('#roles button[data-r=ST]');await pg.waitForTimeout(200);
-  {const u=pg.url();const p2=await b.newPage({viewport:{width:1440,height:900}});await p2.goto(u);await p2.waitForTimeout(900);await p2.click('#tabs button[data-t=tool]');
+  {const u=pg.url();const p2=await b.newPage({viewport:{width:1440,height:900}});await p2.addInitScript(()=>{try{localStorage.setItem('tne7_tour','1')}catch(e){}});await p2.goto(u);await p2.waitForTimeout(900);await p2.click('#tabs button[data-t=tool]');
    ok((await p2.textContent('#banner'))===(await pg.textContent('#banner')),'share link restores the same finalists');await p2.close()}
   {await pg.click('#shr');await pg.click('#shr0');await pg.waitForTimeout(300);
    ok(!(await pg.$eval('#modal',n=>n.classList.contains('on')))&&(await pg.$$eval('#filters .frow',n=>n.length))>=5,'Reset to default restores the default tests');}
+  await pg.click('#tourbtn');ok((await pg.$$('.tour')).length===1,'tutorial opens');await pg.click('.tour [data-a=n]');await pg.waitForTimeout(300);ok((await pg.$$('.hl')).length===1,'tutorial highlights a section');await pg.keyboard.press('Escape');ok((await pg.$$('.tour')).length===0,'Esc closes the tutorial');
+  await pg.click('#v-tool section.card > h2 .qm');ok((await pg.$$('.tour')).length===1,'section help button opens a one-step tutorial');await pg.click('.tour [data-a=x]');
+  await pg.click('#roles button[data-r=W]');await pg.selectOption('#addf','lg:U:CL');await pg.waitForTimeout(200);ok(await pg.$$eval('#filters .frow b',n=>n.some(x=>/Location/.test(x.textContent))),'location filter can be added');
   const base=await pg.textContent('#banner');
   await pg.check('#oth');await pg.waitForTimeout(400);
+  {const r=await pg.evaluate(()=>{applyRole('CB',null);S.F=[];addFilter('cr','ccs');addFilter('cr','st15');go();const n=[...document.querySelectorAll('#addf option')].filter(o=>/^cr:/.test(o.value)).length;return {n,fin:CUR.fin.length,okAll:CUR.fin.every(p=>p.cr&&p.cr.ccs>=35&&p.cr.st15>=3)}});
+  ok(r.n>=10&&r.fin>0&&r.okAll,'career tests: menu group present and filters apply ('+r.fin+' finalists)');}
   ok(await pg.$eval('#othn',n=>n.style.display!=='none'&&/other-league/.test(n.textContent)),'other-leagues toggle shows live count note');
   await pg.evaluate(()=>{document.querySelectorAll('#filters input[data-on]').forEach(i=>{if(!/Market|Minutes|Age|speed|Goals|Assists/i.test(i.parentElement.textContent)&&i.checked)i.click()})});
   await pg.waitForTimeout(400);
