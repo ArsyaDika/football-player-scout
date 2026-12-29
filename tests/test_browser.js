@@ -36,6 +36,8 @@ for(const [w,h] of [[1440,900],[390,844]]){
   await pg.click('#roles button[data-r=W]');await pg.selectOption('#addf','lg:U:CL');await pg.waitForTimeout(200);ok(await pg.$$eval('#filters .frow b',n=>n.some(x=>/Location/.test(x.textContent))),'location filter can be added');
   const base=await pg.textContent('#banner');
   await pg.check('#oth');await pg.waitForTimeout(400);
+  {const r=await pg.evaluate(()=>{applyRole('CB',null);S.F=[];addFilter('cr','ccs');addFilter('cr','st15');go();const n=[...document.querySelectorAll('#addf option')].filter(o=>/^cr:/.test(o.value)).length;return {n,fin:CUR.fin.length,okAll:CUR.fin.every(p=>p.cr&&p.cr.ccs>=35&&p.cr.st15>=3)}});
+  ok(r.n>=10&&r.fin>0&&r.okAll,'career tests: menu group present and filters apply ('+r.fin+' finalists)');}
   ok(await pg.$eval('#othn',n=>n.style.display!=='none'&&/other-league/.test(n.textContent)),'other-leagues toggle shows live count note');
   await pg.evaluate(()=>{document.querySelectorAll('#filters input[data-on]').forEach(i=>{if(!/Market|Minutes|Age|speed|Goals|Assists/i.test(i.parentElement.textContent)&&i.checked)i.click()})});
   await pg.waitForTimeout(400);
